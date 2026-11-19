@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrçaFácil - Orçamentos por Setor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topo">
+    <div class="container topo-conteudo">
+      <div>
+        <h1>OrçaFácil</h1>
+        <p>Orçamentos organizados por setor</p>
+      </div>
+      <div class="total-geral-box">
+        <span>Total Geral (Todos os Setores)</span>
+        <strong id="total-geral">R$ 0,00</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Barra de Setores / Abas -->
+    <section class="setores-barra">
+      <div id="lista-abas" class="abas"></div>
+      <button id="btn-novo-setor" class="btn btn-secundario">+ Novo Setor</button>
+    </section>
+
+    <!-- Painel do Setor Ativo -->
+    <section class="painel-orcamento">
+      <div class="painel-cabecalho">
+        <div class="titulo-setor-grupo">
+          <h2 id="nome-setor-ativo">Setor Principal</h2>
+          <button id="btn-renomear-setor" class="btn-icone" title="Renomear setor">✏️</button>
+          <button id="btn-excluir-setor" class="btn-icone" title="Excluir setor">🗑️</button>
+        </div>
+        <div class="acoes-exportar">
+          <button id="btn-copiar" class="btn btn-outline">Copiar p/ WhatsApp</button>
+        </div>
+      </div>
+
+      <!-- Formulário para adicionar item -->
+      <form id="form-item" class="form-adicionar">
+        <div class="campo campo-descricao">
+          <label for="input-descricao">O que é?</label>
+          <input type="text" id="input-descricao" placeholder="Ex: Cimento, Tinta, Monitor..." required autocomplete="off">
+        </div>
+        <div class="campo campo-valor">
+          <label for="input-valor">Valor (R$)</label>
+          <input type="number" id="input-valor" placeholder="0,00" step="0.01" min="0" required>
+        </div>
+        <button type="submit" class="btn btn-primario">Adicionar</button>
+      </form>
+
+      <!-- Lista de Itens -->
+      <div class="tabela-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Descrição</th>
+              <th class="coluna-valor">Valor</th>
+              <th class="coluna-acao"></th>
+            </tr>
+          </thead>
+          <tbody id="lista-itens">
+            <!-- Os itens serão inseridos aqui pelo JavaScript -->
+          </tbody>
+        </table>
+        <p id="mensagem-vazia" class="vazio">Nenhum item adicionado neste setor ainda.</p>
+      </div>
+
+      <!-- Rodapé do Setor -->
+      <div class="painel-rodape">
+        <span>Total deste setor:</span>
+        <strong id="total-setor">R$ 0,00</strong>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
