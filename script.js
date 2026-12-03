@@ -27,6 +27,12 @@ const btnRenomearSetor = document.getElementById('btn-renomear-setor');
 const btnExcluirSetor = document.getElementById('btn-excluir-setor');
 const btnCopiar = document.getElementById('btn-copiar');
 
+// Elementos do modal de copiar setores
+const modalCopiar = document.getElementById('modal-copiar');
+const opcoesSetoresCopiar = document.getElementById('opcoes-setores-copiar');
+const btnCancelarCopiar = document.getElementById('btn-cancelar-copiar');
+const btnConfirmarCopiar = document.getElementById('btn-confirmar-copiar');
+
 // Formata número para Real brasileiro (R$ 0,00)
 function formatarMoeda(valor) {
   return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -40,6 +46,24 @@ function salvarDados() {
 // Retorna o objeto do setor selecionado no momento
 function getSetorAtivo() {
   return dados.setores.find(s => s.id === dados.setorAtivoId) || dados.setores[0];
+}
+
+// Formata um setor mantendo a estrutura original
+function formatarTextoSetor(setor) {
+  let texto = `*ORÇAMENTO - ${setor.nome.toUpperCase()}*\n\n`;
+  setor.itens.forEach(item => {
+    texto += `• ${item.descricao}: ${formatarMoeda(item.valor)}\n`;
+  });
+
+  const total = setor.itens.reduce((acc, i) => acc + i.valor, 0);
+  texto += `\n*Total: ${formatarMoeda(total)}*`;
+  return texto;
+}
+
+function fecharModalCopiar() {
+  if (modalCopiar) {
+    modalCopiar.classList.add('oculto');
+  }
 }
 
 // Atualiza toda a tela
@@ -166,28 +190,72 @@ btnExcluirSetor.addEventListener('click', () => {
   }
 });
 
-// Copiar resumo formatado para WhatsApp
+// Abre a janela para escolher 1 ou vários setores
 btnCopiar.addEventListener('click', () => {
-  const setorAtivo = getSetorAtivo();
-  if (setorAtivo.itens.length === 0) {
-    alert('Adicione itens antes de copiar o orçamento.');
+  const setoresComItens = dados.setores.filter(s => s.itens.length > 0);
+  if (setoresComItens.length === 0) {
+    alert('Adicione itens em pelo menos um setor antes de copiar o orçamento.');
     return;
   }
 
-  let texto = `*ORÇAMENTO - ${setorAtivo.nome.toUpperCase()}*\n\n`;
-  setorAtivo.itens.forEach(item => {
-    texto += `• ${item.descricao}: ${formatarMoeda(item.valor)}\n`;
+  const setorAtivo = getSetorAtivo();
+  opcoesSetoresCopiar.innerHTML = '';
+
+  dados.setores.forEach(setor => {
+    const label = document.createElement('label');
+    label.className = 'opcao-setor';
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = setor.id;
+    checkbox.checked = setor.id === setorAtivo.id;
+
+    const span = document.createElement('span');
+    const totalSetor = setor.itens.reduce((acc, i) => acc + i.valor, 0);
+    span.textContent = `${setor.nome} (${formatarMoeda(totalSetor)})`;
+
+    label.appendChild(checkbox);
+    label.appendChild(span);
+    opcoesSetoresCopiar.appendChild(label);
   });
 
-  const total = setorAtivo.itens.reduce((acc, i) => acc + i.valor, 0);
-  texto += `\n*Total: ${formatarMoeda(total)}*`;
-
-  navigator.clipboard.writeText(texto).then(() => {
-    const textoOriginal = btnCopiar.textContent;
-    btnCopiar.textContent = 'Copiado! ✓';
-    setTimeout(() => btnCopiar.textContent = textoOriginal, 2000);
-  });
+  modalCopiar.classList.remove('oculto');
 });
+
+if (btnCancelarCopiar) {
+  btnCancelarCopiar.addEventListener('click', fecharModalCopiar);
+}
+
+if (modalCopiar) {
+  modalCopiar.addEventListener('click', (e) => {
+    if (e.target === modalCopiar) fecharModalCopiar();
+  });
+}
+
+if (btnConfirmarCopiar) {
+  btnConfirmarCopiar.addEventListener('click', () => {
+    const selecionadosIds = Array.from(
+      opcoesSetoresCopiar.querySelectorAll('input[type="checkbox"]:checked')
+    ).map(cb => cb.value);
+
+    if (selecionadosIds.length === 0) {
+      alert('Selecione pelo menos um setor.');
+      return;
+    }
+
+    const setoresEscolhidos = dados.setores.filter(s => selecionadosIds.includes(s.id));
+    const textoFinal = setoresEscolhidos
+      .map(formatarTextoSetor)
+      .join('\n\n────────────────────\n\n');
+
+    navigator.clipboard.writeText(textoFinal).then(() => {
+      fecharModalCopiar();
+      const textoOriginal = btnCopiar.textContent;
+      btnCopiar.textContent = 'Copiado! ✓';
+      setTimeout(() => (btnCopiar.textContent = textoOriginal), 2000);
+    });
+  });
+}
 
 // Inicializa a tela ao carregar
 renderizar();
